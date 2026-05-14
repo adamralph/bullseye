@@ -118,7 +118,7 @@ internal static class TargetCollectionExtensions
 
         if (Environment.GetEnvironmentVariable("NO_COLOR") != null)
         {
-            if (options.Verbose)
+            if (options.Verbosity == Verbosity.Verbose)
             {
                 await diagnosticsWriter.WriteLineAsync($"{getMessagePrefix()}: NO_COLOR environment variable is set. Colored output is disabled.").Tax();
             }
@@ -152,7 +152,7 @@ internal static class TargetCollectionExtensions
             options.Parallel,
             getMessagePrefix,
             options.SkipDependencies,
-            options.Verbose);
+            options.Verbosity);
 
         var outputState = await output.InitializeAsync().Tax();
 

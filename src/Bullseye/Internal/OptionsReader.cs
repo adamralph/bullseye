@@ -13,7 +13,7 @@ internal static class OptionsReader
         bool NoExtendedChars,
         bool Parallel,
         bool SkipDependencies,
-        bool Verbose,
+        Verbosity Verbosity,
         Host? Host,
         IReadOnlyList<string> UnknownOptions)
         Read(IEnumerable<string> options)
@@ -28,7 +28,7 @@ internal static class OptionsReader
         var noExtendedChars = false;
         var parallel = false;
         var skipDependencies = false;
-        var verbose = false;
+        var verbosity = Verbosity.Normal;
         Host? host = null;
         var unknownOptions = new List<string>();
 
@@ -72,13 +72,17 @@ internal static class OptionsReader
                 case "--parallel":
                     parallel = true;
                     break;
+                case "-q":
+                case "--quiet":
+                    verbosity = Verbosity.Quiet;
+                    break;
                 case "-s":
                 case "--skip-dependencies":
                     skipDependencies = true;
                     break;
                 case "-v":
                 case "--verbose":
-                    verbose = true;
+                    verbosity = Verbosity.Verbose;
                     break;
                 case "--appveyor":
                     host = Host.AppVeyor;
@@ -115,7 +119,7 @@ internal static class OptionsReader
             noExtendedChars,
             parallel,
             skipDependencies,
-            verbose,
+            verbosity,
             host,
             unknownOptions);
     }

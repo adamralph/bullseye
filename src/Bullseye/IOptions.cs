@@ -56,9 +56,9 @@ public interface IOptions
     bool SkipDependencies { get; }
 
     /// <summary>
-    /// Gets a value indicating whether to enable verbose output.
+    /// Gets the verbosity of output.
     /// </summary>
-    bool Verbose { get; }
+    Verbosity Verbosity { get; }
 
     /// <summary>
     /// Gets a value indicating which mode to use for a specific host environment.

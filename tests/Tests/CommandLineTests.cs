@@ -26,7 +26,7 @@ public static class CommandLineTests
         Assert.False(result.Options.NoExtendedChars);
         Assert.False(result.Options.Parallel);
         Assert.False(result.Options.SkipDependencies);
-        Assert.False(result.Options.Verbose);
+        Assert.Equal(Verbosity.Normal, result.Options.Verbosity);
 
         Assert.False(result.ShowHelp);
         Assert.Empty(result.Targets);
@@ -50,7 +50,6 @@ public static class CommandLineTests
             "-E",
             "-p",
             "-s",
-            "-v",
             "-h",
             "target0",
             "target1",
@@ -73,7 +72,6 @@ public static class CommandLineTests
         Assert.True(result.Options.NoExtendedChars);
         Assert.True(result.Options.Parallel);
         Assert.True(result.Options.SkipDependencies);
-        Assert.True(result.Options.Verbose);
 
         Assert.True(result.ShowHelp);
         Assert.Equal(["target0", "target1",], result.Targets);
@@ -97,7 +95,6 @@ public static class CommandLineTests
             "--no-extended-chars",
             "--parallel",
             "--skip-dependencies",
-            "--verbose",
             "--help",
             "target0",
             "target1",
@@ -120,10 +117,45 @@ public static class CommandLineTests
         Assert.True(result.Options.NoExtendedChars);
         Assert.True(result.Options.Parallel);
         Assert.True(result.Options.SkipDependencies);
-        Assert.True(result.Options.Verbose);
 
         Assert.True(result.ShowHelp);
         Assert.Equal(["target0", "target1",], result.Targets);
         Assert.Equal(["--unknown0", "--unknown1",], result.UnknownOptions);
+    }
+
+    [Fact]
+    public static void ParseQuiet()
+    {
+        // act
+        var shortResult = CommandLine.Parse(["-q",]);
+        var longResult = CommandLine.Parse(["--quiet",]);
+
+        // assert
+        Assert.Equal(Verbosity.Quiet, shortResult.Options.Verbosity);
+        Assert.Equal(Verbosity.Quiet, longResult.Options.Verbosity);
+    }
+
+    [Fact]
+    public static void ParseVerbose()
+    {
+        // act
+        var shortResult = CommandLine.Parse(["-v",]);
+        var longResult = CommandLine.Parse(["--verbose",]);
+
+        // assert
+        Assert.Equal(Verbosity.Verbose, shortResult.Options.Verbosity);
+        Assert.Equal(Verbosity.Verbose, longResult.Options.Verbosity);
+    }
+
+    [Fact]
+    public static void LastVerbosityWins()
+    {
+        // act
+        var quietThenVerbose = CommandLine.Parse(["--quiet", "--verbose",]);
+        var verboseThenQuiet = CommandLine.Parse(["--verbose", "--quiet",]);
+
+        // assert
+        Assert.Equal(Verbosity.Verbose, quietThenVerbose.Options.Verbosity);
+        Assert.Equal(Verbosity.Quiet, verboseThenQuiet.Options.Verbosity);
     }
 }

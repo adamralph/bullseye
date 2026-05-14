@@ -11,8 +11,8 @@ internal partial class Output
             return new NullAsyncDisposable();
         }
 
-        var diagnostics = Verbose ? diagnosticsWriter : TextWriter.Null;
-        var prefix = Verbose ? getPrefix : () => "";
+        var diagnostics = Verbosity == Verbosity.Verbose ? diagnosticsWriter : TextWriter.Null;
+        var prefix = Verbosity == Verbosity.Verbose ? getPrefix : () => "";
 
         var (handle, gotHandle) = await NativeMethodsWrapper.TryGetStandardOutputHandleAsync(diagnostics, prefix).Tax();
         if (!gotHandle)

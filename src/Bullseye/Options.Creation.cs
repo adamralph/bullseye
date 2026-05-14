@@ -40,6 +40,6 @@ public sealed partial class Options : IOptions
         NoExtendedChars = result.NoExtendedChars;
         Parallel = result.Parallel;
         SkipDependencies = result.SkipDependencies;
-        Verbose = result.Verbose;
+        Verbosity = result.Verbosity;
     }
 }

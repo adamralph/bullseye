@@ -115,7 +115,7 @@ public static class OutputTests
             parallel,
             () => $"prefix{ordinal}",
             skipDependencies,
-            verbose);
+            verbose ? Verbosity.Verbose : Verbosity.Normal);
 
         await output.WriteSample(dryRun);
     }

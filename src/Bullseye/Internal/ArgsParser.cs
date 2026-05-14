@@ -23,7 +23,7 @@ internal static class ArgsParser
             NoExtendedChars = readResult.NoExtendedChars,
             Parallel = readResult.Parallel,
             SkipDependencies = readResult.SkipDependencies,
-            Verbose = readResult.Verbose,
+            Verbosity = readResult.Verbosity,
         };
 
         return (

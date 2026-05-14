@@ -16,7 +16,7 @@ internal sealed partial class Output(
     bool parallel,
     Func<string> getPrefix,
     bool skipDependencies,
-    bool verbose)
+    Verbosity verbosity)
 {
     private const string NoInputsMessage = "No inputs!";
     private const string StartingMessage = "Starting...";
@@ -26,10 +26,10 @@ internal sealed partial class Output(
     private readonly Palette _palette = new(noColor, noExtendedChars, host, osPlatform);
     private readonly string _scriptExtension = osPlatform == OSPlatform.Windows ? "cmd" : "sh";
 
-    internal bool Verbose { get; } = verbose;
+    internal Verbosity Verbosity { get; } = verbosity;
     internal async Task HeaderAsync(Func<string?> getVersion)
     {
-        if (!Verbose)
+        if (Verbosity != Verbosity.Verbose)
         {
             return;
         }
@@ -57,10 +57,17 @@ internal sealed partial class Output(
         writer.WriteAsync(GetListLines(targets, rootTargets, maxDepth, maxDepthToShowInputs, listInputs, "", _palette));
 
     internal Task StartingAsync(IEnumerable<Target> targets) =>
-        writer.WriteLineAsync(Format(getPrefix(), targets, $"{_palette.Text}{StartingMessage}{_palette.Default}", dryRun, parallel, skipDependencies, _palette));
+        Verbosity == Verbosity.Quiet
+            ? Task.CompletedTask
+            : writer.WriteLineAsync(Format(getPrefix(), targets, $"{_palette.Text}{StartingMessage}{_palette.Default}", dryRun, parallel, skipDependencies, _palette));
 
     internal async Task FailedAsync(IEnumerable<Target> targets)
     {
+        if (Verbosity == Verbosity.Quiet)
+        {
+            return;
+        }
+
         var message = GetResultLines(_results, _totalDuration, getPrefix, _palette)
             + Format(getPrefix(), targets, $"{_palette.Failure}{FailedMessage}{_palette.Default}", dryRun, parallel, skipDependencies, _totalDuration, _palette);
 
@@ -69,6 +76,11 @@ internal sealed partial class Output(
 
     internal async Task SucceededAsync(IEnumerable<Target> targets)
     {
+        if (Verbosity == Verbosity.Quiet)
+        {
+            return;
+        }
+
         var message = GetResultLines(_results, _totalDuration, getPrefix, _palette)
             + Format(getPrefix(), targets, $"{_palette.Success}{SucceededMessage}{_palette.Default}", dryRun, parallel, skipDependencies, _totalDuration, _palette);
 
@@ -77,7 +89,7 @@ internal sealed partial class Output(
 
     internal async Task AwaitingAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
     {
-        if (Verbose)
+        if (Verbosity == Verbosity.Verbose)
         {
             await writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Verbose}Awaiting{_palette.Default}", dependencyPath, _palette)).Tax();
         }
@@ -85,7 +97,7 @@ internal sealed partial class Output(
 
     internal async Task WalkingDependenciesAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
     {
-        if (Verbose)
+        if (Verbosity == Verbosity.Verbose)
         {
             await writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Verbose}Walking dependencies{_palette.Default}", dependencyPath, _palette)).Tax();
         }
@@ -93,7 +105,7 @@ internal sealed partial class Output(
 
     internal async Task IgnoringNonExistentDependencyAsync(Target target, string dependency, IReadOnlyCollection<Target> dependencyPath)
     {
-        if (Verbose)
+        if (Verbosity == Verbosity.Verbose)
         {
             await writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Verbose}Ignoring non-existent dependency:{_palette.Default} {_palette.Target}{dependency}{_palette.Default}", dependencyPath, _palette)).Tax();
         }
@@ -127,7 +139,9 @@ internal sealed partial class Output(
     {
         _ = InternResult(target);
 
-        return writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Text}{StartingMessage}{_palette.Default}", dependencyPath, _palette));
+        return Verbosity == Verbosity.Quiet
+            ? Task.CompletedTask
+            : writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Text}{StartingMessage}{_palette.Default}", dependencyPath, _palette));
     }
 
     internal Task ErrorAsync(Target target, Exception ex) =>
@@ -152,7 +166,9 @@ internal sealed partial class Output(
 
         _totalDuration = _totalDuration.Add(duration);
 
-        return writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Success}{SucceededMessage}{_palette.Default}", result.Duration, dependencyPath, _palette));
+        return Verbosity == Verbosity.Quiet
+            ? Task.CompletedTask
+            : writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Success}{SucceededMessage}{_palette.Default}", result.Duration, dependencyPath, _palette));
     }
 
     internal Task NoInputsAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
@@ -160,7 +176,9 @@ internal sealed partial class Output(
         var result = InternResult(target);
         result.Outcome = TargetOutcome.NoInputs;
 
-        return writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Warning}{NoInputsMessage}{_palette.Default}", result.Duration, dependencyPath, _palette));
+        return Verbosity == Verbosity.Quiet
+            ? Task.CompletedTask
+            : writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Warning}{NoInputsMessage}{_palette.Default}", result.Duration, dependencyPath, _palette));
     }
 
     internal Task StartingAsync<TInput>(Target target, TInput input, Guid inputId, IReadOnlyCollection<Target> dependencyPath)
@@ -168,7 +186,9 @@ internal sealed partial class Output(
         var (_, targetInputResult) = Intern(target, inputId);
         targetInputResult.Input = input;
 
-        return writer.WriteLineAsync(Format(getPrefix(), target, targetInputResult.Input, StartingMessage, dependencyPath, _palette));
+        return Verbosity == Verbosity.Quiet
+            ? Task.CompletedTask
+            : writer.WriteLineAsync(Format(getPrefix(), target, targetInputResult.Input, StartingMessage, dependencyPath, _palette));
     }
 
     internal Task ErrorAsync<TInput>(Target target, TInput input, Exception ex) =>
@@ -202,7 +222,9 @@ internal sealed partial class Output(
 
         _totalDuration = _totalDuration.Add(duration);
 
-        return writer.WriteLineAsync(Format(getPrefix(), target, targetInputResult.Input, $"{_palette.Success}{SucceededMessage}{_palette.Default}", targetInputResult.Duration, dependencyPath, _palette));
+        return Verbosity == Verbosity.Quiet
+            ? Task.CompletedTask
+            : writer.WriteLineAsync(Format(getPrefix(), target, targetInputResult.Input, $"{_palette.Success}{SucceededMessage}{_palette.Default}", targetInputResult.Duration, dependencyPath, _palette));
     }
 
     // editorconfig-checker-disable
@@ -223,6 +245,7 @@ internal sealed partial class Output(
   {p.Option}-N{p.Text},{p.Default} {p.Option}--no-color{p.Default}             {p.Text}Disable colored output{p.Default}
   {p.Option}-E{p.Text},{p.Default} {p.Option}--no-extended-chars{p.Default}    {p.Text}Disable extended characters{p.Default}
   {p.Option}-p{p.Text},{p.Default} {p.Option}--parallel{p.Default}             {p.Text}Run targets in parallel{p.Default}
+  {p.Option}-q{p.Text},{p.Default} {p.Option}--quiet{p.Default}                {p.Text}Enable quiet output{p.Default}
   {p.Option}-s{p.Text},{p.Default} {p.Option}--skip-dependencies{p.Default}    {p.Text}Do not run targets' dependencies{p.Default}
   {p.Option}-v{p.Text},{p.Default} {p.Option}--verbose{p.Default}              {p.Text}Enable verbose output{p.Default}
   {p.Option}--appveyor{p.Default}                 {p.Text}Force AppVeyor mode (normally auto-detected){p.Default}

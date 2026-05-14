@@ -101,7 +101,7 @@ internal sealed class TargetCollection() : KeyedCollection<string, Target>(Strin
         SemaphoreSlim parallelTargets,
         ImmutableQueue<Target> dependencyPath)
     {
-        if (output.Verbose)
+        if (output.Verbosity == Verbosity.Verbose)
         {
             dependencyPath = dependencyPath.Enqueue(target);
         }
