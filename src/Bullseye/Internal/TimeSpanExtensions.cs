@@ -7,7 +7,7 @@ internal static class TimeSpanExtensions
 {
     private static readonly IFormatProvider Provider = CultureInfo.InvariantCulture;
 
-    public static string Humanize(this TimeSpan duration)
+    internal static string Humanize(this TimeSpan duration)
     {
         // negative
         if (duration < TimeSpan.Zero)

@@ -5,7 +5,7 @@ namespace Bullseye.Internal;
 internal sealed class ActionTarget(string name, string description, IReadOnlyCollection<string> dependencies, Func<Task> action)
         : Target(name, description, dependencies)
 {
-    public override async Task RunAsync(bool dryRun, bool parallel, SemaphoreSlim parallelTargets, Output output,
+    internal override async Task RunAsync(bool dryRun, bool parallel, SemaphoreSlim parallelTargets, Output output,
         Func<Exception, bool> messageOnly, IReadOnlyCollection<Target> dependencyPath)
     {
         if (parallel)

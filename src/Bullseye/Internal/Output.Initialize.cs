@@ -4,7 +4,7 @@ namespace Bullseye.Internal;
 
 internal partial class Output
 {
-    public async Task<IAsyncDisposable> InitializeAsync()
+    internal async Task<IAsyncDisposable> InitializeAsync()
     {
         if (noColor || osPlatform != OSPlatform.Windows)
         {

@@ -7,7 +7,7 @@ internal sealed class ActionTarget<TInput>(string name, string description, IRea
 {
     public IEnumerable<object?> Inputs => inputs.Cast<object?>();
 
-    public override async Task RunAsync(bool dryRun, bool parallel, SemaphoreSlim parallelTargets, Output output, Func<Exception, bool> messageOnly, IReadOnlyCollection<Target> dependencyPath)
+    internal override async Task RunAsync(bool dryRun, bool parallel, SemaphoreSlim parallelTargets, Output output, Func<Exception, bool> messageOnly, IReadOnlyCollection<Target> dependencyPath)
     {
         var inputsList = inputs.ToList();
 

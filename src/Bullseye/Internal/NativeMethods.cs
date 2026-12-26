@@ -5,13 +5,13 @@ namespace Bullseye.Internal;
 internal static partial class NativeMethods
 {
     [Flags]
-    public enum ConsoleOutputModes : uint
+    internal enum ConsoleOutputModes : uint
     {
         // ENABLE_VIRTUAL_TERMINAL_PROCESSING
         EnableVirtualTerminalProcessing = 0x0004,
     }
 
-    public enum StdHandle
+    internal enum StdHandle
     {
         // STD_OUTPUT_HANDLE
         StdOutputHandle = -11,

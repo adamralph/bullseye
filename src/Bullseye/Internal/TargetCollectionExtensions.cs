@@ -4,7 +4,7 @@ namespace Bullseye.Internal;
 
 internal static class TargetCollectionExtensions
 {
-    public static async Task RunAsync(
+    internal static async Task RunAsync(
         this TargetCollection targets,
         IReadOnlyCollection<string> args,
         Func<Exception, bool> messageOnly,
@@ -28,7 +28,7 @@ internal static class TargetCollectionExtensions
             exit).Tax();
     }
 
-    public static async Task RunAsync(
+    internal static async Task RunAsync(
         this TargetCollection targets,
         IReadOnlyCollection<string> names,
         IOptions options,
