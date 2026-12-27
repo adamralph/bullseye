@@ -114,24 +114,24 @@ internal partial class Output
 
     private sealed class TargetResult(int ordinal)
     {
-        public int Ordinal { get; } = ordinal;
+        internal int Ordinal { get; } = ordinal;
 
-        public TargetOutcome Outcome { get; set; }
+        internal TargetOutcome Outcome { get; set; }
 
-        public TimeSpan Duration { get; set; }
+        internal TimeSpan Duration { get; set; }
 
-        public ConcurrentDictionary<Guid, TargetInputResult> InputResults { get; } = new();
+        internal ConcurrentDictionary<Guid, TargetInputResult> InputResults { get; } = new();
     }
 
     private sealed class TargetInputResult(int ordinal)
     {
-        public int Ordinal { get; } = ordinal;
+        internal int Ordinal { get; } = ordinal;
 
-        public object? Input { get; set; }
+        internal object? Input { get; set; }
 
-        public TargetInputOutcome Outcome { get; set; }
+        internal TargetInputOutcome Outcome { get; set; }
 
-        public TimeSpan Duration { get; set; }
+        internal TimeSpan Duration { get; set; }
     }
 
     private sealed record SummaryRow(string TargetOrInput, string Outcome, string Duration, string Percentage);

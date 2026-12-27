@@ -2,7 +2,7 @@ namespace Bullseye.Internal;
 
 internal static class OptionsReader
 {
-    public static (
+    internal static (
         bool Clear,
         bool DryRun,
         bool ListDependencies,

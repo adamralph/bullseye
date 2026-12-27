@@ -9,7 +9,7 @@ internal sealed class TargetCollection() : KeyedCollection<string, Target>(Strin
 
     protected override string GetKeyForItem(Target item) => item.Name;
 
-    public async Task RunAsync(
+    internal async Task RunAsync(
         IReadOnlyCollection<string> names,
         bool dryRun,
         bool parallel,

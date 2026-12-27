@@ -26,8 +26,8 @@ internal sealed partial class Output(
     private readonly Palette _palette = new(noColor, noExtendedChars, host, osPlatform);
     private readonly string _scriptExtension = osPlatform == OSPlatform.Windows ? "cmd" : "sh";
 
-    public bool Verbose { get; } = verbose;
-    public async Task HeaderAsync(Func<string?> getVersion)
+    internal bool Verbose { get; } = verbose;
+    internal async Task HeaderAsync(Func<string?> getVersion)
     {
         if (!Verbose)
         {
@@ -45,7 +45,7 @@ internal sealed partial class Output(
         await writer.WriteAsync(builder.ToString()).Tax();
     }
 
-    public async Task UsageAsync(TargetCollection targets)
+    internal async Task UsageAsync(TargetCollection targets)
     {
         var usage = GetUsageLines(_palette, _scriptExtension)
                     + GetListLines(targets, targets.Select(target => target.Name), 0, 0, false, "  ", _palette);
@@ -53,13 +53,13 @@ internal sealed partial class Output(
         await writer.WriteAsync(usage).Tax();
     }
 
-    public Task ListAsync(TargetCollection targets, IEnumerable<string> rootTargets, int maxDepth, int maxDepthToShowInputs, bool listInputs) =>
+    internal Task ListAsync(TargetCollection targets, IEnumerable<string> rootTargets, int maxDepth, int maxDepthToShowInputs, bool listInputs) =>
         writer.WriteAsync(GetListLines(targets, rootTargets, maxDepth, maxDepthToShowInputs, listInputs, "", _palette));
 
-    public Task StartingAsync(IEnumerable<Target> targets) =>
+    internal Task StartingAsync(IEnumerable<Target> targets) =>
         writer.WriteLineAsync(Format(getPrefix(), targets, $"{_palette.Text}{StartingMessage}{_palette.Default}", dryRun, parallel, skipDependencies, _palette));
 
-    public async Task FailedAsync(IEnumerable<Target> targets)
+    internal async Task FailedAsync(IEnumerable<Target> targets)
     {
         var message = GetResultLines(_results, _totalDuration, getPrefix, _palette)
             + Format(getPrefix(), targets, $"{_palette.Failure}{FailedMessage}{_palette.Default}", dryRun, parallel, skipDependencies, _totalDuration, _palette);
@@ -67,7 +67,7 @@ internal sealed partial class Output(
         await writer.WriteLineAsync(message).Tax();
     }
 
-    public async Task SucceededAsync(IEnumerable<Target> targets)
+    internal async Task SucceededAsync(IEnumerable<Target> targets)
     {
         var message = GetResultLines(_results, _totalDuration, getPrefix, _palette)
             + Format(getPrefix(), targets, $"{_palette.Success}{SucceededMessage}{_palette.Default}", dryRun, parallel, skipDependencies, _totalDuration, _palette);
@@ -75,7 +75,7 @@ internal sealed partial class Output(
         await writer.WriteLineAsync(message).Tax();
     }
 
-    public async Task AwaitingAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
+    internal async Task AwaitingAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
     {
         if (Verbose)
         {
@@ -83,7 +83,7 @@ internal sealed partial class Output(
         }
     }
 
-    public async Task WalkingDependenciesAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
+    internal async Task WalkingDependenciesAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
     {
         if (Verbose)
         {
@@ -91,7 +91,7 @@ internal sealed partial class Output(
         }
     }
 
-    public async Task IgnoringNonExistentDependencyAsync(Target target, string dependency, IReadOnlyCollection<Target> dependencyPath)
+    internal async Task IgnoringNonExistentDependencyAsync(Target target, string dependency, IReadOnlyCollection<Target> dependencyPath)
     {
         if (Verbose)
         {
@@ -99,7 +99,7 @@ internal sealed partial class Output(
         }
     }
 
-    public async Task BeginGroupAsync(Target target)
+    internal async Task BeginGroupAsync(Target target)
     {
         if (!parallel && host == Host.GitHubActions)
         {
@@ -107,7 +107,7 @@ internal sealed partial class Output(
         }
     }
 
-    public async Task BeginGroupAsync<TInput>(Target target, TInput input)
+    internal async Task BeginGroupAsync<TInput>(Target target, TInput input)
     {
         if (!parallel && host == Host.GitHubActions)
         {
@@ -115,7 +115,7 @@ internal sealed partial class Output(
         }
     }
 
-    public async Task EndGroupAsync()
+    internal async Task EndGroupAsync()
     {
         if (!parallel && host == Host.GitHubActions)
         {
@@ -123,17 +123,17 @@ internal sealed partial class Output(
         }
     }
 
-    public Task StartingAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
+    internal Task StartingAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
     {
         _ = InternResult(target);
 
         return writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Text}{StartingMessage}{_palette.Default}", dependencyPath, _palette));
     }
 
-    public Task ErrorAsync(Target target, Exception ex) =>
+    internal Task ErrorAsync(Target target, Exception ex) =>
         writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Failure}{ex}{_palette.Default}", _palette));
 
-    public Task FailedAsync(Target target, Exception ex, TimeSpan duration, IReadOnlyCollection<Target> dependencyPath)
+    internal Task FailedAsync(Target target, Exception ex, TimeSpan duration, IReadOnlyCollection<Target> dependencyPath)
     {
         var result = InternResult(target);
         result.Outcome = TargetOutcome.Failed;
@@ -144,7 +144,7 @@ internal sealed partial class Output(
         return writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Failure}{FailedMessage}{_palette.Default} {_palette.Failure}{ex.Message}{_palette.Default}", result.Duration, dependencyPath, _palette));
     }
 
-    public Task SucceededAsync(Target target, IReadOnlyCollection<Target> dependencyPath, TimeSpan duration)
+    internal Task SucceededAsync(Target target, IReadOnlyCollection<Target> dependencyPath, TimeSpan duration)
     {
         var result = InternResult(target);
         result.Outcome = TargetOutcome.Succeeded;
@@ -155,7 +155,7 @@ internal sealed partial class Output(
         return writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Success}{SucceededMessage}{_palette.Default}", result.Duration, dependencyPath, _palette));
     }
 
-    public Task NoInputsAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
+    internal Task NoInputsAsync(Target target, IReadOnlyCollection<Target> dependencyPath)
     {
         var result = InternResult(target);
         result.Outcome = TargetOutcome.NoInputs;
@@ -163,7 +163,7 @@ internal sealed partial class Output(
         return writer.WriteLineAsync(Format(getPrefix(), target, $"{_palette.Warning}{NoInputsMessage}{_palette.Default}", result.Duration, dependencyPath, _palette));
     }
 
-    public Task StartingAsync<TInput>(Target target, TInput input, Guid inputId, IReadOnlyCollection<Target> dependencyPath)
+    internal Task StartingAsync<TInput>(Target target, TInput input, Guid inputId, IReadOnlyCollection<Target> dependencyPath)
     {
         var (_, targetInputResult) = Intern(target, inputId);
         targetInputResult.Input = input;
@@ -171,10 +171,10 @@ internal sealed partial class Output(
         return writer.WriteLineAsync(Format(getPrefix(), target, targetInputResult.Input, StartingMessage, dependencyPath, _palette));
     }
 
-    public Task ErrorAsync<TInput>(Target target, TInput input, Exception ex) =>
+    internal Task ErrorAsync<TInput>(Target target, TInput input, Exception ex) =>
         writer.WriteLineAsync(Format(getPrefix(), target, input, $"{_palette.Failure}{ex}{_palette.Default}", _palette));
 
-    public Task FailedAsync<TInput>(Target target, TInput input, Guid inputId, Exception ex, TimeSpan duration, IReadOnlyCollection<Target> dependencyPath)
+    internal Task FailedAsync<TInput>(Target target, TInput input, Guid inputId, Exception ex, TimeSpan duration, IReadOnlyCollection<Target> dependencyPath)
     {
         var (targetResult, targetInputResult) = Intern(target, inputId);
 
@@ -190,7 +190,7 @@ internal sealed partial class Output(
         return writer.WriteLineAsync(Format(getPrefix(), target, targetInputResult.Input, $"{_palette.Failure}{FailedMessage}{_palette.Default} {_palette.Failure}{ex.Message}{_palette.Default}", targetInputResult.Duration, dependencyPath, _palette));
     }
 
-    public Task SucceededAsync<TInput>(Target target, TInput input, Guid inputId, IReadOnlyCollection<Target> dependencyPath, TimeSpan duration)
+    internal Task SucceededAsync<TInput>(Target target, TInput input, Guid inputId, IReadOnlyCollection<Target> dependencyPath, TimeSpan duration)
     {
         var (targetResult, targetInputResult) = Intern(target, inputId);
 

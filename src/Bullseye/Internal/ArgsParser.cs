@@ -4,7 +4,7 @@ internal static class ArgsParser
 {
     private static readonly IReadOnlyList<string> HelpOptions = ["--help", "-help", "/help", "-h", "/h", "-?", "/?",];
 
-    public static (IReadOnlyList<string> Targets, Options Options, IReadOnlyList<string> UnknownOptions, bool showHelp)
+    internal static (IReadOnlyList<string> Targets, Options Options, IReadOnlyList<string> UnknownOptions, bool showHelp)
         Parse(IReadOnlyCollection<string> args)
     {
         var nonHelpArgs = args.Where(arg => !HelpOptions.Contains(arg, StringComparer.OrdinalIgnoreCase)).ToList();
