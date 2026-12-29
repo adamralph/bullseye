@@ -1,4 +1,4 @@
-default: format test smoke-test pack
+default: format test-internal test smoke-test pack
 
 .PHONY: build
 
