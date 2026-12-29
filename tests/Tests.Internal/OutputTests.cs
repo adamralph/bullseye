@@ -50,7 +50,7 @@ public static class OutputTests
         {
             foreach (var osPlatform in new List<OSPlatform>
             {
-                OSPlatform.Create($"Unknown (RID: {RuntimeInformation.RuntimeIdentifier})"),
+                OSPlatform.Create("Unknown (RID: unknown)"),
                 OSPlatform.Windows,
                 OSPlatform.Linux,
                 OSPlatform.OSX,

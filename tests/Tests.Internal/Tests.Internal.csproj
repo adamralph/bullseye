@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="../../fixtures/Fixtures/Fixtures.csproj" />
     <ProjectReference Include="../../fixtures/Fixtures.Xunit/Fixtures.Xunit.csproj" />
     <ProjectReference Include="../../src/Bullseye/Bullseye.csproj" />
   </ItemGroup>

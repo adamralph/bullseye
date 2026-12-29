@@ -143,6 +143,9 @@
       "bullseye": {
         "type": "Project"
       },
+      "fixtures": {
+        "type": "Project"
+      },
       "fixtures.xunit": {
         "type": "Project",
         "dependencies": {
@@ -296,6 +299,9 @@
         }
       },
       "bullseye": {
+        "type": "Project"
+      },
+      "fixtures": {
         "type": "Project"
       },
       "fixtures.xunit": {

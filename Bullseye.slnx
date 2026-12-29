@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/fixtures/">
+    <Project Path="fixtures/Fixtures/Fixtures.csproj" />
     <Project Path="fixtures/Fixtures.Xunit/Fixtures.Xunit.csproj" />
   </Folder>
   <Folder Name="/smoke-tests/">
