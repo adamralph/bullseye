@@ -15,9 +15,9 @@ jobs:
       matrix:
         job:
           - name: macos
-            os: macos-26
+            os: xcode-27
           - name: ubuntu
-            os: ubuntu-24.04-arm
+            os: ubuntu-26.04-arm
           - name: windows
             os: windows-11-arm
     name: ${{ matrix.job.name }}
