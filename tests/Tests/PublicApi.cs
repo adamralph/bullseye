@@ -7,12 +7,12 @@ namespace Tests;
 public static class PublicApi
 {
     [Fact]
-    public static async Task Surface()
+    public static Task Surface()
     {
         var options = new ApiGeneratorOptions { IncludeAssemblyAttributes = false };
 
         var publicApi = typeof(Bullseye.Targets).Assembly.GeneratePublicApi(options);
 
-        await Assert.ExpectedAsync(publicApi);
+        return Assert.ExpectedAsync(publicApi);
     }
 }
