@@ -4,6 +4,7 @@
 
 ### Enhancements
 
+- [#1205: **[BREAKING]** -q, --quiet option](https://github.com/adamralph/bullseye/issues/1205)
 - [#1285: **[BREAKING]** Target .NET 11 and remove .NET 8 and .NET 9 targets](https://github.com/adamralph/bullseye/pull/1285)
 
 ### Other
