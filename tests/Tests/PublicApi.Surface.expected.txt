@@ -36,7 +36,7 @@ namespace Bullseye
         bool NoExtendedChars { get; }
         bool Parallel { get; }
         bool SkipDependencies { get; }
-        bool Verbose { get; }
+        Bullseye.Verbosity Verbosity { get; }
     }
     public sealed class InvalidUsageException : System.Exception
     {
@@ -61,7 +61,7 @@ namespace Bullseye
         public bool NoExtendedChars { get; set; }
         public bool Parallel { get; set; }
         public bool SkipDependencies { get; set; }
-        public bool Verbose { get; set; }
+        public Bullseye.Verbosity Verbosity { get; set; }
         [System.Runtime.CompilerServices.TupleElementNames(new string[] {
                 "Aliases",
                 "Description"})]
@@ -141,5 +141,11 @@ namespace Bullseye
         public static void Target<TInput>(string name, string description, System.Collections.Generic.IEnumerable<TInput> forEach, System.Func<TInput, System.Threading.Tasks.Task> action) { }
         public static void Target<TInput>(string name, string description, System.Collections.Generic.IEnumerable<string> dependsOn, System.Collections.Generic.IEnumerable<TInput> forEach, System.Action<TInput> action) { }
         public static void Target<TInput>(string name, string description, System.Collections.Generic.IEnumerable<string> dependsOn, System.Collections.Generic.IEnumerable<TInput> forEach, System.Func<TInput, System.Threading.Tasks.Task> action) { }
+    }
+    public enum Verbosity
+    {
+        Normal = 0,
+        Quiet = 1,
+        Verbose = 2,
     }
 }

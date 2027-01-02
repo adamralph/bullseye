@@ -202,4 +202,111 @@ public static class RunningTargets
         // assert
         Assert.Equal(2, count);
     }
+
+    [Fact]
+    public static async Task QuietSuppressesBullseyeOutput()
+    {
+        // arrange
+        await using var writer = new StringWriter();
+
+        var targets = new Targets();
+        targets.Add("default", async () => await writer.WriteLineAsync("target output"));
+
+        // act
+        await targets.RunWithoutExitingAsync(["--quiet", "--console",], outputWriter: writer);
+
+        // assert
+        Assert.Equal($"target output{Environment.NewLine}", writer.ToString());
+    }
+
+    [Fact]
+    public static async Task QuietKeepsGitHubActionsGroups()
+    {
+        // arrange
+        await using var writer = new StringWriter();
+        var targets = new Targets();
+        targets.Add("default", async () => await writer.WriteLineAsync("target output"));
+
+        // act
+        await targets.RunWithoutExitingAsync(["--quiet", "--github-actions",], outputWriter: writer);
+
+        // assert
+        var output = writer.ToString();
+        Assert.Contains("target output", output, StringComparison.Ordinal);
+        Assert.Contains("::group::", output, StringComparison.Ordinal);
+        Assert.Contains("::endgroup::", output, StringComparison.Ordinal);
+        Assert.DoesNotContain("Starting...", output, StringComparison.Ordinal);
+        Assert.DoesNotContain("Succeeded", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public static async Task QuietShowsErrors()
+    {
+        // arrange
+        await using var writer = new StringWriter();
+
+        var targets = new Targets();
+        targets.Add("fail", () => throw new InvalidOperationException("bad"));
+
+        // act
+        var exception = await Record.ExceptionAsync(() => targets.RunWithoutExitingAsync(["fail", "--quiet", "--no-color"], outputWriter: writer));
+
+        // assert
+        Assert.NotNull(exception);
+        var output = writer.ToString();
+        Assert.Contains("bad", output, StringComparison.Ordinal);
+        Assert.Contains("FAILED!", output, StringComparison.Ordinal);
+        Assert.DoesNotContain("Starting...", output, StringComparison.Ordinal);
+        Assert.DoesNotContain("Outcome", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public static async Task QuietStillShowsHelp()
+    {
+        // arrange
+        await using var writer = new StringWriter();
+        var targets = new Targets();
+        targets.Add("target", () => { });
+
+        // act
+        await targets.RunWithoutExitingAsync(["--help", "--quiet", "--no-color"], outputWriter: writer);
+
+        // assert
+        var output = writer.ToString();
+        Assert.Contains("Usage:", output, StringComparison.Ordinal);
+        Assert.Contains("--quiet", output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public static async Task QuietStillListsTargets()
+    {
+        // arrange
+        await using var writer = new StringWriter();
+        var targets = new Targets();
+        targets.Add("target", () => { });
+
+        // act
+        await targets.RunWithoutExitingAsync(["--list-targets", "--quiet", "--no-color"], outputWriter: writer);
+
+        // assert
+        Assert.Contains("target", writer.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public static async Task QuietAndVerboseLastOneWins()
+    {
+        // arrange
+        await using var quietWriter = new StringWriter();
+        await using var verboseWriter = new StringWriter();
+        var targets = new Targets();
+        targets.Add("target", () => { });
+
+        // act
+        await targets.RunWithoutExitingAsync(["target", "--verbose", "--quiet", "--no-color",], outputWriter: quietWriter);
+        await targets.RunWithoutExitingAsync(["target", "--quiet", "--verbose", "--no-color",], outputWriter: verboseWriter);
+
+        // assert
+        Assert.DoesNotContain("Starting...", quietWriter.ToString(), StringComparison.Ordinal);
+        Assert.Contains("Starting...", verboseWriter.ToString(), StringComparison.Ordinal);
+    }
 }

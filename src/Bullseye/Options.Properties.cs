@@ -56,9 +56,9 @@ public partial class Options
     public bool SkipDependencies { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether to enable verbose output.
+    /// Gets or sets the verbosity of output.
     /// </summary>
-    public bool Verbose { get; set; }
+    public Verbosity Verbosity { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating which mode to use for a specific host environment.
